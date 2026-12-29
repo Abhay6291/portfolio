@@ -1,5 +1,4 @@
-import { ArrowUp, ArrowUpRight, Github, Linkedin, Terminal } from 'lucide-react';
-import { Badge } from '@astryxdesign/core/Badge';
+import { ArrowUp, ArrowUpRight, Github, Linkedin } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
 import logoGif from '../assets/logo.gif';
 import { SplitText } from './SplitText';
@@ -13,14 +12,6 @@ export function Footer({ onNavigate }: FooterProps) {
     <footer id="contact" className="footer-section">
       <div className="container">
         <div className="footer-top">
-          <div className="footer-status">
-            <Badge variant="success" label={PROFILE.availability} />
-            <span className="mono footer-note">
-              <Terminal size={12} style={{ verticalAlign: '-2px', marginRight: '6px' }} />
-              {PROFILE.handle}:~/connect$ ping --role=vapt
-            </span>
-          </div>
-
           <SplitText
             text="Ready to secure your stack."
             italicWords={['secure']}
@@ -32,7 +23,7 @@ export function Footer({ onNavigate }: FooterProps) {
               href="https://www.linkedin.com/in/abhay-ingale1"
               target="_blank"
               rel="noreferrer"
-              className="btn-primary"
+              className="footer-cta-btn is-primary"
               data-cursor="LINKEDIN"
             >
               <Linkedin size={16} />
@@ -44,11 +35,11 @@ export function Footer({ onNavigate }: FooterProps) {
               href="https://github.com/Abhay6291"
               target="_blank"
               rel="noreferrer"
-              className="footer-email-btn"
+              className="footer-cta-btn is-secondary"
               data-cursor="GITHUB"
             >
-              <Github size={18} />
-              <span className="mono">github.com/Abhay6291</span>
+              <Github size={16} />
+              <span>github.com/Abhay6291</span>
               <ArrowUpRight size={16} />
             </a>
           </div>

@@ -52,7 +52,7 @@ export function AboutSection() {
               04 / ABOUT &amp; ARSENAL
             </span>
             <SplitText
-              text="Full-stack builder turned security tester."
+              text="Focused on security. Fluent in the stack."
               italicWords={['security']}
               className="section-title about-title"
             />

@@ -129,11 +129,11 @@ export const PROFILE = {
   heroEyebrow: 'MCA STUDENT · OFFENSIVE SECURITY · PUNE, IN',
   heroRotatingWords: ['web apps', 'APIs', 'RAG pipelines', 'targets'],
   summary:
-    'MCA student with a full-stack background (React, Node.js, MongoDB) moving into web application and API penetration testing. Completed 30+ PortSwigger Web Security Academy labs, built a Python reconnaissance toolkit, and run hands-on experiments on attacks against LLM/RAG applications. Seeking an entry-level VAPT / penetration testing role or internship.',
+    'MCA student focused on web application and API penetration testing, backed by hands-on full-stack experience (React, Node.js, MongoDB). Completed 30+ PortSwigger Web Security Academy labs, built a Python reconnaissance toolkit, and run experiments testing attacks against LLM/RAG applications. Seeking an entry-level VAPT / penetration testing role or internship.',
   manifestoLead:
-    'Builder turned breaker: understanding how full-stack apps are engineered makes finding where they fail sharper.',
+    'Security-first mindset, backed by practical full-stack experience.',
   manifestoBody:
-    'From crafting REST APIs and JWT auth flows in React/Node/MongoDB to running Burp Suite, Nmap, and FFUF against labs, my focus is structured reconnaissance, reproducible exploit write-ups, and practical LLM/RAG security testing.',
+    'My primary focus is structured reconnaissance, web and API vulnerability assessment, reproducible exploit write-ups, and practical LLM/RAG security testing with Burp Suite, Nmap, and FFUF. Experience building REST APIs and JWT auth flows in React, Node.js, and MongoDB helps me quickly understand where modern applications break.',
   terminalBootLines: [
     '[OK] mounting offensive_security_portfolio',
     '[OK] verified 30+ portswigger_academy_labs',
@@ -326,7 +326,7 @@ export const PROJECTS: ProjectItem[] = [
     role: 'Full-Stack Developer',
     tags: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'JWT'],
     summary:
-      'Built a full-stack task management web application featuring RESTful APIs and JWT-based authentication and authorization, grounding my offensive testing in real app architecture.',
+      'Built a full-stack task management web application featuring RESTful APIs and JWT-based authentication and authorization, reflecting practical web development experience alongside my security work.',
     highlights: [
       'Designed REST API endpoints with Express.js and MongoDB persistence.',
       'Implemented JWT-based authentication and role/user authorization checks.',

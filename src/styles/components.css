@@ -2032,7 +2032,7 @@
 .footer-section {
   border-top: 1px solid var(--border);
   background: var(--bg-subtle);
-  padding: clamp(4.5rem, 9vw, 8rem) 0 6.5rem;
+  padding: clamp(3rem, 5.5vw, 4.75rem) 0 6rem;
 }
 
 .footer-status {
@@ -2049,20 +2049,40 @@
   color: var(--ink-muted);
 }
 
+.footer-top {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2.5rem 3.5rem;
+}
+
 .footer-headline {
   font-size: clamp(2.25rem, 4.8vw, 3.9rem);
   font-weight: 500;
   letter-spacing: -0.034em;
   line-height: 1.08;
-  max-width: 15ch;
+  max-width: 14ch;
 }
 
 .footer-email-row {
-  margin-top: 2.6rem;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.9rem;
+  margin-top: 0;
+}
+
+@media (max-width: 860px) {
+  .footer-top {
+    grid-template-columns: 1fr;
+    gap: 2.25rem;
+  }
+
+  .footer-email-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: 0.5rem;
+  }
 }
 
 .footer-email-btn {
@@ -2094,8 +2114,8 @@
 }
 
 .footer-grid {
-  margin-top: clamp(3.5rem, 6vw, 5.5rem);
-  padding-top: 2.8rem;
+  margin-top: clamp(2.75rem, 4.5vw, 3.75rem);
+  padding-top: 2.4rem;
   border-top: 1px solid var(--border);
   display: grid;
   grid-template-columns: 1.2fr 0.7fr 0.8fr 1.1fr;
@@ -4614,4 +4634,55 @@
 .wp-toc-link.is-active {
   color: var(--accent);
   font-weight: 500;
+}
+
+/* Equal-sized LinkedIn & GitHub buttons in footer */
+.footer-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-width: 256px;
+  height: 50px;
+  padding: 0 1.45rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition: transform 0.24s var(--ease-expo), border-color 0.24s ease,
+    box-shadow 0.24s ease;
+}
+
+.footer-cta-btn.is-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 1px solid var(--accent);
+}
+
+.footer-cta-btn.is-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px -12px rgba(46, 255, 123, 0.35);
+}
+
+[data-theme='light'] .footer-cta-btn.is-primary:hover {
+  box-shadow: 0 12px 28px -12px rgba(11, 122, 75, 0.38);
+}
+
+.footer-cta-btn.is-secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+}
+
+.footer-cta-btn.is-secondary:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+@media (max-width: 560px) {
+  .footer-cta-btn {
+    width: 100%;
+    min-width: 0;
+  }
 }
