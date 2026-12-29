@@ -1,0 +1,237 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Lenis from 'lenis';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+import kinetixImg from './assets/kinetix.jpg';
+import aetherImg from './assets/aether.jpg';
+import formaImg from './assets/forma.jpg';
+
+import { BLOG_POSTS, PROJECTS, type BlogPost, type ProjectItem } from './data/portfolio';
+import { Preloader } from './components/Preloader';
+import { CustomCursor } from './components/CustomCursor';
+import { FloatingNav } from './components/FloatingNav';
+import { MenuOverlay } from './components/MenuOverlay';
+import { MacDock } from './components/MacDock';
+import { Hero } from './components/Hero';
+import { StackedProjects } from './components/StackedProjects';
+import { ResearchSection } from './components/ResearchSection';
+import { BlogSection } from './components/BlogSection';
+import { AboutSection } from './components/AboutSection';
+import { CaseStudyModal } from './components/CaseStudyModal';
+import { BlogPostModal } from './components/BlogPostModal';
+import { ReaderView } from './components/ReaderView';
+import { Footer } from './components/Footer';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const IMAGE_MAP: Record<ProjectItem['sceneKey'], string> = {
+  rag: kinetixImg,
+  autorecon: aetherImg,
+  trello: formaImg,
+};
+
+const SECTION_IDS = ['top', 'work', 'research', 'blog', 'about', 'contact'];
+
+export function App() {
+  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [readerMode, setReaderMode] = useState(false);
+  const [preloaderDone, setPreloaderDone] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [activeSection, setActiveSection] = useState('top');
+  const lenisRef = useRef<Lenis | null>(null);
+
+  const projectsWithImages = useMemo<ProjectItem[]>(
+    () =>
+      PROJECTS.map((project) => ({
+        ...project,
+        image: IMAGE_MAP[project.sceneKey],
+      })),
+    []
+  );
+
+  const latestWriteup = useMemo(
+    () => BLOG_POSTS.find((post) => !post.isSample),
+    []
+  );
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.setAttribute('data-color-scheme', theme);
+  }, [theme]);
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Do not mount Lenis in Reader View so pure native scrolling always works
+    if (prefersReduced || readerMode) return;
+
+    const lenis = new Lenis({
+      duration: 1.12,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+    });
+    lenisRef.current = lenis;
+
+    lenis.on('scroll', () => {
+      ScrollTrigger.update();
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(max > 0 ? lenis.scroll / max : 0);
+    });
+
+    const onTick = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+    gsap.ticker.add(onTick);
+    gsap.ticker.lagSmoothing(0);
+
+    requestAnimationFrame(() => ScrollTrigger.refresh());
+
+    return () => {
+      gsap.ticker.remove(onTick);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, [readerMode]);
+
+  useEffect(() => {
+    const observers: IntersectionObserver[] = [];
+
+    SECTION_IDS.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const obs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              setActiveSection(id);
+            }
+          });
+        },
+        { rootMargin: '-40% 0px -45% 0px', threshold: 0.01 }
+      );
+      obs.observe(el);
+      observers.push(obs);
+    });
+
+    return () => observers.forEach((o) => o.disconnect());
+  }, []);
+
+  useEffect(() => {
+    const lenis = lenisRef.current;
+    if (!lenis) return;
+    if (menuOpen || selectedProject || selectedPost) lenis.stop();
+    else lenis.start();
+  }, [menuOpen, selectedProject, selectedPost]);
+
+  const handleNavigate = useCallback((id: string) => {
+    const lenis = lenisRef.current;
+    // Resume Lenis synchronously so clicks from inside MenuOverlay never get ignored
+    if (lenis) lenis.start();
+
+    if (id === 'top') {
+      if (lenis) lenis.scrollTo(0, { duration: 1.0, force: true });
+      else window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const target = document.getElementById(id);
+    if (!target) return;
+    if (lenis) lenis.scrollTo(target, { offset: -24, duration: 1.0, force: true });
+    else target.scrollIntoView({ behavior: 'smooth' });
+  }, []);
+
+  const handleNextProject = useCallback(() => {
+    if (!selectedProject) return;
+    const idx = projectsWithImages.findIndex((p) => p.id === selectedProject.id);
+    setSelectedProject(projectsWithImages[(idx + 1) % projectsWithImages.length]);
+  }, [projectsWithImages, selectedProject]);
+
+  const handleToggleReader = useCallback(() => {
+    setMenuOpen(false);
+    setSelectedProject(null);
+    setSelectedPost(null);
+    document.body.style.overflow = '';
+    setReaderMode((prev) => {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      return !prev;
+    });
+  }, []);
+
+  return (
+    <div data-astryx-theme="neutral" className={`portfolio-root ${readerMode ? 'is-reader-mode' : ''}`}>
+      {!readerMode && <div className="grain-overlay" aria-hidden="true" />}
+      {!readerMode && <CustomCursor />}
+
+      {!preloaderDone && !readerMode && (
+        <Preloader onComplete={() => setPreloaderDone(true)} />
+      )}
+
+      <FloatingNav
+        theme={theme}
+        onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+        readerMode={readerMode}
+        onToggleReader={handleToggleReader}
+        menuOpen={menuOpen}
+        onToggleMenu={() => setMenuOpen((prev) => !prev)}
+        scrollProgress={scrollProgress}
+        onNavigate={(id) => {
+          if (readerMode) {
+            document.body.style.overflow = '';
+            setReaderMode(false);
+            window.scrollTo({ top: 0, behavior: 'auto' });
+          } else {
+            handleNavigate(id);
+          }
+        }}
+      />
+
+      {readerMode ? (
+        <ReaderView onExit={handleToggleReader} />
+      ) : (
+        <>
+          <MenuOverlay
+            open={menuOpen}
+            onClose={() => setMenuOpen(false)}
+            onNavigate={handleNavigate}
+          />
+
+          <main>
+            <Hero
+              ready={preloaderDone}
+              theme={theme}
+              featuredProject={projectsWithImages[0]}
+              latestPost={latestWriteup}
+              onNavigate={handleNavigate}
+              onOpenProject={(p) => setSelectedProject(p)}
+              onOpenPost={(post) => setSelectedPost(post)}
+            />
+            <StackedProjects
+              projects={projectsWithImages}
+              onOpenProject={(p) => setSelectedProject(p)}
+            />
+            <ResearchSection />
+            <BlogSection onOpenPost={(post) => setSelectedPost(post)} />
+            <AboutSection />
+          </main>
+
+          <Footer onNavigate={handleNavigate} />
+          <MacDock activeSection={activeSection} onNavigate={handleNavigate} />
+
+          <CaseStudyModal
+            project={selectedProject}
+            onClose={() => setSelectedProject(null)}
+            onNext={handleNextProject}
+          />
+          <BlogPostModal
+            post={selectedPost}
+            onClose={() => setSelectedPost(null)}
+          />
+        </>
+      )}
+    </div>
+  );
+}
+
+export default App;

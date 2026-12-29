@@ -1,0 +1,115 @@
+/* ============================================================
+ * CYBER-EDITORIAL SEMANTIC DESIGN TOKENS (Astryx-compatible)
+ * Dark:  Deep carbon obsidian + terminal phosphor emerald
+ * Light: Crisp Swiss off-white + authoritative forest emerald
+ * ============================================================ */
+
+:root,
+[data-theme='dark'] {
+  /* Core Surfaces */
+  --bg: #050706;
+  --bg-subtle: #0a0e0c;
+  --surface: #0e1411;
+  --surface-elevated: #141c18;
+  --surface-glass: rgba(9, 13, 11, 0.78);
+  --surface-glass-strong: rgba(8, 12, 10, 0.92);
+
+  /* Ink / Foreground */
+  --ink: #eef4f0;
+  --ink-secondary: #a8b7ae;
+  --ink-muted: #6f8076;
+  --ink-inverse: #050706;
+
+  /* Lines & Borders */
+  --border: rgba(238, 244, 240, 0.09);
+  --border-strong: rgba(46, 255, 123, 0.22);
+  --border-accent: rgba(46, 255, 123, 0.55);
+
+  /* Brand Accent — Terminal Phosphor Mint/Emerald */
+  --accent: #2eff7b;
+  --accent-soft: rgba(46, 255, 123, 0.11);
+  --accent-ink: #040805;
+
+  /* Semantic Colors */
+  --danger: #ff4d6a;
+  --warn: #ffbe3b;
+  --ok: #2eff7b;
+
+  /* Dot grid */
+  --dot-base: rgba(238, 244, 240, 0.14);
+  --dot-active: #2eff7b;
+
+  /* Shadows */
+  --shadow-card: 0 18px 46px -22px rgba(0, 0, 0, 0.72);
+  --shadow-lg: 0 32px 90px -24px rgba(0, 0, 0, 0.85);
+  --shadow-dock: 0 18px 48px -12px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(46, 255, 123, 0.16);
+}
+
+[data-theme='light'] {
+  /* Core Surfaces — Crisp Swiss Technical Light */
+  --bg: #f7f8f7;
+  --bg-subtle: #eef1ef;
+  --surface: #ffffff;
+  --surface-elevated: #f3f5f4;
+  --surface-glass: rgba(255, 255, 255, 0.82);
+  --surface-glass-strong: rgba(255, 255, 255, 0.94);
+
+  /* Ink / Foreground */
+  --ink: #0e1712;
+  --ink-secondary: #3a4a42;
+  --ink-muted: #62726a;
+  --ink-inverse: #ffffff;
+
+  /* Lines & Borders */
+  --border: rgba(14, 23, 18, 0.09);
+  --border-strong: rgba(14, 23, 18, 0.17);
+  --border-accent: rgba(11, 122, 75, 0.45);
+
+  /* Brand Accent — Deep Forest Emerald with crisp white ink */
+  --accent: #0b7a4b;
+  --accent-soft: #e6f4ec;
+  --accent-ink: #ffffff;
+
+  /* Semantic Colors */
+  --danger: #c82849;
+  --warn: #b46900;
+  --ok: #0b7a4b;
+
+  /* Dot grid */
+  --dot-base: rgba(14, 23, 18, 0.11);
+  --dot-active: #0b7a4b;
+
+  /* Soft Architectural Elevation */
+  --shadow-card: 0 10px 28px -16px rgba(14, 23, 18, 0.14);
+  --shadow-lg: 0 24px 58px -20px rgba(14, 23, 18, 0.16);
+  --shadow-dock: 0 14px 36px -12px rgba(14, 23, 18, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+:root {
+  --font-display: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'IBM Plex Serif', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --container-max: 1380px;
+  --gutter: clamp(1.25rem, 3.8vw, 3.5rem);
+  --section-py: clamp(4.75rem, 9vw, 8.75rem);
+
+  --z-canvas: 1;
+  --z-content: 10;
+  --z-nav: 40;
+  --z-dock: 50;
+  --z-menu: 70;
+  --z-modal: 80;
+  --z-cursor: 90;
+  --z-preloader: 100;
+}
