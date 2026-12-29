@@ -14,7 +14,7 @@ const NAV_LINKS = [
   { id: 'top', index: '00', label: 'Home', hint: 'Overview' },
   { id: 'work', index: '01', label: 'Projects', hint: '3 builds' },
   { id: 'research', index: '02', label: 'Research Notes', hint: '2026 drafts' },
-  { id: 'blog', index: '03', label: 'Blogs', hint: '3 write-ups' },
+  { id: 'blog', index: '03', label: 'Write-ups & Notes', hint: 'HTB, Labs & Articles' },
   { id: 'about', index: '04', label: 'About & Arsenal', hint: 'Skills & labs' },
   { id: 'contact', index: '05', label: 'Connect', hint: 'Links' },
 ];

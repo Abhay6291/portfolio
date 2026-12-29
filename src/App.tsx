@@ -54,7 +54,10 @@ export function App() {
   );
 
   const latestWriteup = useMemo(
-    () => BLOG_POSTS.find((post) => !post.isSample),
+    () =>
+      BLOG_POSTS.find(
+        (post) => !post.isSample && (post.platform === 'HTB' || post.platform === 'THM')
+      ) || BLOG_POSTS.find((post) => !post.isSample),
     []
   );
 

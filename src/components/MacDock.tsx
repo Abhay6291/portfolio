@@ -10,7 +10,7 @@ const DOCK_ITEMS = [
   { id: 'top', label: 'Home', Icon: Compass },
   { id: 'work', label: 'Projects', Icon: Layers },
   { id: 'research', label: 'Research', Icon: FlaskConical },
-  { id: 'blog', label: 'Blogs', Icon: FileText },
+  { id: 'blog', label: 'Write-ups', Icon: FileText },
   { id: 'about', label: 'Arsenal', Icon: Shield },
   { id: 'contact', label: 'Connect', Icon: Mail },
 ];

@@ -9,6 +9,7 @@
 import { FUSE_WRITEUP } from './writeups/fuse';
 import { BASTION_WRITEUP } from './writeups/bastion';
 import { DEVEL_WRITEUP } from './writeups/devel';
+import { PORTSWIGGER_README } from './writeups/portswigger-readme';
 
 export type ProjectCategory = 'All' | 'AI Security' | 'Recon / Tooling' | 'Full-Stack';
 
@@ -422,6 +423,21 @@ export const RESEARCH_NOTES: ResearchNote[] = [
 ];
 
 export const BLOG_POSTS: BlogPost[] = [
+  {
+    id: 'ps-readme',
+    date: '30 Dec 2026',
+    sortDate: '2026-12-30',
+    platform: 'PortSwigger',
+    title: 'PortSwigger Academy: README & Progress',
+    tags: ['portswigger', 'web-security', 'burp-suite', 'notes'],
+    summary:
+      'Living index and progress tracker for PortSwigger Web Security Academy labs, documenting methodology, takeaways, and remediation across web vulnerability classes.',
+    readTime: '3 min',
+    isSample: false,
+    targetOs: 'Web Security',
+    attackChain: ['Overview', 'Progress Table', 'Structure', 'Goals'],
+    content: PORTSWIGGER_README,
+  },
   {
     id: 'htb-bastion',
     date: '29 Dec 2026',

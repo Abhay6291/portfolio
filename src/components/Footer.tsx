@@ -58,7 +58,7 @@ export function Footer({ onNavigate }: FooterProps) {
               {[
                 { id: 'work', label: 'Projects' },
                 { id: 'research', label: 'Research Notes' },
-                { id: 'blog', label: 'Blogs' },
+                { id: 'blog', label: 'Write-ups & Notes' },
                 { id: 'about', label: 'About & Arsenal' },
               ].map((item) => (
                 <li key={item.id}>
