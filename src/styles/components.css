@@ -4686,3 +4686,30 @@
     min-width: 0;
   }
 }
+
+/* --- SecurityBoat Community logo frame (crisp in both dark & light themes) --- */
+.exp-logo-frame {
+  width: 100%;
+  max-width: 136px;
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--radius-sm);
+  background: #0a1218;
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  box-shadow: 0 0 0 1px rgba(46, 255, 123, 0.06), 0 8px 20px -12px rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+[data-theme='light'] .exp-logo-frame {
+  background: #0e1a24;
+  border: 1px solid rgba(14, 26, 36, 0.28);
+  box-shadow: 0 8px 20px -12px rgba(14, 23, 18, 0.32);
+}
+
+.exp-logo-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}

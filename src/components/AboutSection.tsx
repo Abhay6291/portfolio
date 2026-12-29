@@ -4,8 +4,9 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Divider } from '@astryxdesign/core/Divider';
-import { Award, Calendar, GraduationCap, MapPin, ShieldCheck, Users } from 'lucide-react';
+import { Award, Calendar, GraduationCap, MapPin, ShieldCheck } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
+import securityBoatLogo from '../assets/securityboat.png';
 import { SplitText } from './SplitText';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -103,8 +104,12 @@ export function AboutSection() {
           {PROFILE.experience.map((exp) => (
             <article key={exp.org} className="exp-showcase-card">
               <div className="exp-side-rail">
-                <div className="exp-icon-badge" aria-hidden="true">
-                  <Users size={20} />
+                <div className="exp-logo-frame">
+                  <img
+                    src={securityBoatLogo}
+                    alt={`${exp.org} logo`}
+                    className="exp-logo-img"
+                  />
                 </div>
                 <div className="exp-meta-stack">
                   <Badge variant="success" label="Active" />
