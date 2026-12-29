@@ -37,7 +37,7 @@ export function ReaderView({ onExit }: ReaderViewProps) {
                 key={s.label}
                 href={s.url}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="reader-link mono"
               >
                 <span>{s.handle}</span>
@@ -81,7 +81,7 @@ export function ReaderView({ onExit }: ReaderViewProps) {
                       <a
                         href={project.repoUrl}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="reader-repo"
                       >
                         Repo <ArrowUpRight size={12} />

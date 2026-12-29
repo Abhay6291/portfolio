@@ -223,7 +223,7 @@ export function StackedProjects({ projects, onOpenProject }: StackedProjectsProp
                         <a
                           href={project.repoUrl}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                           className="stack-repo-link mono"
                           onClick={(e) => e.stopPropagation()}
                           data-cursor="REPO"

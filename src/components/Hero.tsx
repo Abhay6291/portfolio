@@ -111,7 +111,7 @@ export function Hero({
               <a
                 href="https://github.com/Abhay6291"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="btn-ghost"
                 data-cursor="GITHUB"
               >
@@ -121,7 +121,7 @@ export function Hero({
               <a
                 href="https://www.linkedin.com/in/abhay-ingale1"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="btn-ghost"
                 data-cursor="LINKEDIN"
               >

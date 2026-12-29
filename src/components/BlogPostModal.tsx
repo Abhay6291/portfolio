@@ -54,6 +54,17 @@ function extractHeadings(content: string): TocHeading[] {
 }
 
 /**
+ * Strict URL allowlist for markdown links/images.
+ * Blocks javascript:, data:, vbscript:, and protocol-relative URLs.
+ */
+function isSafeUrl(url: string): boolean {
+  const trimmed = url.trim();
+  if (trimmed.startsWith('//')) return false;
+  if (trimmed.startsWith('/') || trimmed.startsWith('#')) return true;
+  return /^(https?:|mailto:)/i.test(trimmed);
+}
+
+/**
  * Safe inline markdown renderer (no dangerouslySetInnerHTML).
  * Handles bold, italic, inline code, and links cleanly.
  */
@@ -73,18 +84,20 @@ function renderInline(text: string): ReactNode[] {
 
     if (token.startsWith('[')) {
       const m = token.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
-      if (m) {
+      if (m && isSafeUrl(m[2])) {
         nodes.push(
           <a
             key={key++}
-            href={m[2]}
+            href={m[2].trim()}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="wp-link"
           >
             {renderInline(m[1])}
           </a>
         );
+      } else if (m) {
+        nodes.push(renderInline(m[1]));
       } else {
         nodes.push(token);
       }
@@ -197,15 +210,15 @@ function MarkdownBody({ content }: { content: string }) {
       continue;
     }
 
-    // Image reference (show clean placeholder if relative asset isn't bundled)
+    // Image reference (validate URL scheme; show clean placeholder if relative asset isn't bundled)
     const imgMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
     if (imgMatch) {
       const [, alt, src] = imgMatch;
-      const isExternal = /^https?:\/\//.test(src) || src.startsWith('/');
-      if (isExternal) {
+      const safeImage = isSafeUrl(src) && (/^https?:\/\//i.test(src) || (src.startsWith('/') && !src.startsWith('//')));
+      if (safeImage) {
         blocks.push(
           <figure key={k++} className="wp-figure">
-            <img src={src} alt={alt} className="wp-img" loading="lazy" />
+            <img src={src.trim()} alt={alt} className="wp-img" loading="lazy" />
           </figure>
         );
       } else {

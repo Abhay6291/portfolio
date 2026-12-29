@@ -22,7 +22,7 @@ export function Footer({ onNavigate }: FooterProps) {
             <a
               href="https://www.linkedin.com/in/abhay-ingale1"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="footer-cta-btn is-primary"
               data-cursor="LINKEDIN"
             >
@@ -34,7 +34,7 @@ export function Footer({ onNavigate }: FooterProps) {
             <a
               href="https://github.com/Abhay6291"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="footer-cta-btn is-secondary"
               data-cursor="GITHUB"
             >
@@ -82,7 +82,7 @@ export function Footer({ onNavigate }: FooterProps) {
                   <a
                     href={s.url}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="footer-link"
                   >
                     <span>{s.label}</span>

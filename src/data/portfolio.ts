@@ -124,9 +124,6 @@ export const PROFILE = {
   location: 'Pune, IN',
   timezone: 'Asia/Kolkata',
   availability: 'Open to VAPT / Pentest Roles & Internships',
-  /** Replace with your preferred public contact email when ready */
-  email: 'abhay.ingale@replace-me.dev',
-  emailConfigured: false,
   heroEyebrow: 'MCA STUDENT · OFFENSIVE SECURITY · PUNE, IN',
   heroRotatingWords: ['web apps', 'APIs', 'RAG pipelines', 'targets'],
   summary:

@@ -94,7 +94,7 @@ export function CaseStudyModal({ project, onClose, onNext }: CaseStudyModalProps
                     variant="primary"
                     href={project.repoUrl}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     endContent={<ArrowUpRight size={14} />}
                   />
                 )}
@@ -104,7 +104,7 @@ export function CaseStudyModal({ project, onClose, onNext }: CaseStudyModalProps
                     variant="secondary"
                     href={project.liveUrl}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     endContent={<ArrowUpRight size={14} />}
                   />
                 )}

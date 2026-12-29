@@ -111,7 +111,7 @@ export function MenuOverlay({ open, onClose, onNavigate }: MenuOverlayProps) {
                 key={s.label}
                 href={s.url}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="menu-popover-social mono"
               >
                 <span>{s.label}</span>
