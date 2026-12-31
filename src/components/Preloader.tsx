@@ -14,53 +14,65 @@ export function Preloader({ onComplete }: PreloaderProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
   const wordRef = useRef<HTMLDivElement>(null);
-  const [count, setCount] = useState(0);
+  const counterRef = useRef<HTMLSpanElement>(null);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
   const [lineIdx, setLineIdx] = useState(0);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) {
-      onComplete();
+      onCompleteRef.current();
       return;
     }
 
+    let lastStep = 0;
+    let lastCount = -1;
     const counter = { value: 0 };
-    const tl = gsap.timeline({ onComplete });
+    const tl = gsap.timeline({
+      onComplete: () => onCompleteRef.current(),
+    });
 
     tl.to(counter, {
       value: 100,
-      duration: 1.3,
+      duration: 1.05,
       ease: 'power3.inOut',
       onUpdate: () => {
         const v = Math.round(counter.value);
-        setCount(v);
+        if (v !== lastCount && counterRef.current) {
+          lastCount = v;
+          counterRef.current.textContent = `${String(v).padStart(3, '0')}%`;
+        }
         const step = Math.min(
           PROFILE.terminalBootLines.length - 1,
           Math.floor((v / 100) * PROFILE.terminalBootLines.length)
         );
-        setLineIdx(step);
+        if (step !== lastStep) {
+          lastStep = step;
+          setLineIdx(step);
+        }
       },
     })
       .to(
         progressBarRef.current,
-        { scaleX: 1, duration: 1.3, ease: 'power3.inOut' },
+        { scaleX: 1, duration: 1.05, ease: 'power3.inOut' },
         0
       )
       .to(
         wordRef.current,
-        { yPercent: -110, opacity: 0, duration: 0.45, ease: 'power3.in' },
-        '+=0.06'
+        { yPercent: -110, opacity: 0, duration: 0.38, ease: 'power3.in' },
+        '+=0.04'
       )
       .to(
         containerRef.current,
-        { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.82, ease: 'expo.inOut' },
-        '-=0.18'
+        { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.68, ease: 'expo.inOut' },
+        '-=0.14'
       );
 
     return () => {
       tl.kill();
     };
-  }, [onComplete]);
+  }, []);
 
   return (
     <div ref={containerRef} className="preloader" aria-hidden="true">
@@ -90,8 +102,8 @@ export function Preloader({ onComplete }: PreloaderProps) {
           <span className="mono">
             {PROFILE.headline.toUpperCase()}
           </span>
-          <span className="preloader-counter mono">
-            {String(count).padStart(3, '0')}%
+          <span ref={counterRef} className="preloader-counter mono">
+            000%
           </span>
         </div>
         <div className="preloader-track">

@@ -54,14 +54,20 @@ function extractHeadings(content: string): TocHeading[] {
 }
 
 /**
- * Strict URL allowlist for markdown links/images.
- * Blocks javascript:, data:, vbscript:, and protocol-relative URLs.
+ * Strict URL allowlist for markdown links/images using the standard URL parser.
+ * Rejects control characters, backslashes, protocol-relative paths, and non-allowlisted schemes.
  */
 function isSafeUrl(url: string): boolean {
   const trimmed = url.trim();
+  if (!trimmed || /[\u0000-\u001f\u007f\\]/.test(trimmed)) return false;
   if (trimmed.startsWith('//')) return false;
   if (trimmed.startsWith('/') || trimmed.startsWith('#')) return true;
-  return /^(https?:|mailto:)/i.test(trimmed);
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:' || parsed.protocol === 'mailto:';
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -85,12 +91,13 @@ function renderInline(text: string): ReactNode[] {
     if (token.startsWith('[')) {
       const m = token.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
       if (m && isSafeUrl(m[2])) {
+        const href = m[2].trim();
+        const isExternal = /^https?:/i.test(href);
         nodes.push(
           <a
             key={key++}
-            href={m[2].trim()}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={href}
+            {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
             className="wp-link"
           >
             {renderInline(m[1])}
@@ -214,11 +221,22 @@ function MarkdownBody({ content }: { content: string }) {
     const imgMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
     if (imgMatch) {
       const [, alt, src] = imgMatch;
-      const safeImage = isSafeUrl(src) && (/^https?:\/\//i.test(src) || (src.startsWith('/') && !src.startsWith('//')));
+      const trimmedSrc = src.trim();
+      const safeImage =
+        isSafeUrl(trimmedSrc) &&
+        ((trimmedSrc.startsWith('/') && !trimmedSrc.startsWith('//')) ||
+          /^https:\/\//i.test(trimmedSrc));
       if (safeImage) {
         blocks.push(
           <figure key={k++} className="wp-figure">
-            <img src={src.trim()} alt={alt} className="wp-img" loading="lazy" />
+            <img
+              src={trimmedSrc}
+              alt={alt}
+              className="wp-img"
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+            />
           </figure>
         );
       } else {

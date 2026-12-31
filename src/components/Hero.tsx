@@ -1,38 +1,32 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { ArrowDownRight, ArrowRight, ArrowUpRight } from 'lucide-react';
-import { PROFILE, type BlogPost, type ProjectItem } from '../data/portfolio';
+import { PROFILE, type BlogPost } from '../data/portfolio';
 import CursorGrid from './CursorGrid';
-import SpotlightCard from './SpotlightCard';
+import { ScratchCard } from './ScratchCard';
 
 interface HeroProps {
   ready: boolean;
   theme: 'dark' | 'light';
-  projects: ProjectItem[];
   latestPost?: BlogPost;
   onNavigate: (id: string) => void;
-  onOpenProject: (project: ProjectItem) => void;
   onOpenPost: (post: BlogPost) => void;
 }
 
 /**
- * hero-10 inspired layout: centered cybersecurity-first intro above
- * three subtly fanned, interactive SpotlightCard project previews.
- * Built cleanly with free React Bits SpotlightCard + existing theme tokens.
+ * hero-10 inspired centered cybersecurity intro paired with an interactive
+ * horizontal ScratchCard revealing rotating security jokes, myths, facts,
+ * mini-challenges, and tips without duplicating sections below.
  */
 export function Hero({
   ready,
   theme,
-  projects,
   latestPost,
   onNavigate,
-  onOpenProject,
   onOpenPost,
 }: HeroProps) {
   const heroRef = useRef<HTMLElement>(null);
-  // Default center slot focuses project index 0 (RAG Security Lab)
-  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   // Gate WebGL canvas until mount and respect prefers-reduced-motion (CSS fallback renders immediately)
   const [motionOK, setMotionOK] = useState(false);
 
@@ -48,13 +42,6 @@ export function Hero({
     return () => mq.removeEventListener?.('change', update);
   }, []);
 
-  // Arrange up to 3 projects so the first sits center-front: [left, center, right]
-  const trio = projects.slice(0, 3);
-  const deck: { project: ProjectItem; slot: 'left' | 'center' | 'right'; index: number }[] = [];
-  if (trio[1]) deck.push({ project: trio[1], slot: 'left', index: 1 });
-  if (trio[0]) deck.push({ project: trio[0], slot: 'center', index: 0 });
-  if (trio[2]) deck.push({ project: trio[2], slot: 'right', index: 2 });
-
   useGSAP(
     () => {
       if (!ready) return;
@@ -63,7 +50,7 @@ export function Hero({
 
       const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (prefersReduced) {
-        gsap.set(el.querySelectorAll('.hero-reveal-line, .hero-fade, .h10-card-slot'), {
+        gsap.set(el.querySelectorAll('.hero-reveal-line, .hero-fade'), {
           opacity: 1,
           y: 0,
           yPercent: 0,
@@ -82,41 +69,21 @@ export function Hero({
           stagger: 0.06,
           ease: 'expo.out',
         }
-      )
-        .fromTo(
-          el.querySelectorAll('.hero-fade'),
-          { y: 14, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.55,
-            stagger: 0.05,
-            ease: 'power3.out',
-          },
-          '-=0.42'
-        )
-        .fromTo(
-          el.querySelectorAll('.h10-card-slot'),
-          { y: 28, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.65,
-            stagger: 0.08,
-            ease: 'expo.out',
-          },
-          '-=0.3'
-        );
+      ).fromTo(
+        el.querySelectorAll('.hero-fade'),
+        { y: 14, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.55,
+          stagger: 0.05,
+          ease: 'power3.out',
+        },
+        '-=0.42'
+      );
     },
     { scope: heroRef, dependencies: [ready] }
   );
-
-  const spotlightColor = theme === 'dark' ? '#2eff7b' : '#0b7a4b';
-  const spotlightStyle = {
-    '--spotlight-card-surface': 'var(--surface)',
-    '--spotlight-card-border': 'var(--border-strong)',
-    '--spotlight-card-shadow': 'var(--shadow-lg)',
-  } as CSSProperties;
 
   return (
     <section id="top" ref={heroRef} className="hero h10-hero">
@@ -124,17 +91,17 @@ export function Hero({
         {motionOK && (
           <CursorGrid
             cellSize={46}
-            color={theme === 'dark' ? '#2eff7b' : '#0b7a4b'}
-            gridColor={theme === 'dark' ? '#2eff7b' : '#0b7a4b'}
+            color={theme === 'dark' ? '#2eff7b' : '#097c4c'}
+            gridColor={theme === 'dark' ? '#2eff7b' : '#097c4c'}
             radius={155}
             falloff="smooth"
             highlight="area"
             holdTime={260}
             fadeDuration={900}
             lineWidth={1}
-            maxOpacity={theme === 'dark' ? 0.85 : 0.65}
-            fillOpacity={theme === 'dark' ? 0.14 : 0.11}
-            gridOpacity={theme === 'dark' ? 0.08 : 0.085}
+            maxOpacity={theme === 'dark' ? 0.85 : 0.78}
+            fillOpacity={theme === 'dark' ? 0.14 : 0.15}
+            gridOpacity={theme === 'dark' ? 0.08 : 0.11}
             gridStyle="lines"
             spotlight={0.7}
             clickPulse
@@ -220,68 +187,8 @@ export function Hero({
           )}
         </div>
 
-        {/* Three stacked interactive SpotlightCard project previews */}
-        <div
-          className={`h10-deck ${hoveredIdx !== null ? 'has-hover' : ''}`}
-          aria-label="Featured security projects"
-        >
-          {deck.map(({ project, slot, index }) => {
-            const isHovered = hoveredIdx === index;
-            return (
-              <div
-                key={project.id}
-                className={`h10-card-slot is-${slot} ${isHovered ? 'is-hovered' : ''}`}
-                onMouseEnter={() => setHoveredIdx(index)}
-                onMouseLeave={() => setHoveredIdx(null)}
-              >
-                <SpotlightCard
-                  theme={theme}
-                  spotlightColor={spotlightColor}
-                  intensity={theme === 'dark' ? 0.1 : 0.16}
-                  borderGlow={0.55}
-                  spotlightSize={260}
-                  softness={0.82}
-                  proximity={0}
-                  flare={false}
-                  className="h10-spot-card"
-                  style={spotlightStyle}
-                >
-                  <button
-                    type="button"
-                    className="h10-card-btn"
-                    onClick={() => onOpenProject(project)}
-                    onFocus={() => setHoveredIdx(index)}
-                    onBlur={() => setHoveredIdx(null)}
-                    aria-label={`Inspect ${project.title}`}
-                    data-cursor="INSPECT"
-                  >
-                    <div className="h10-card-media">
-                      {project.image && (
-                        <img src={project.image} alt={project.title} />
-                      )}
-                      <div className="h10-card-scrim" aria-hidden="true" />
-                      <span className="h10-card-badge mono">
-                        ● {project.status} · {project.year}
-                      </span>
-                    </div>
-
-                    <div className="h10-card-footer">
-                      <div className="h10-card-text">
-                        <span className="h10-card-idx mono">
-                          {project.index} · {project.category}
-                        </span>
-                        <div className="h10-card-title">{project.title}</div>
-                      </div>
-                      <span className="h10-card-arrow" aria-hidden="true">
-                        <ArrowUpRight size={16} />
-                      </span>
-                    </div>
-                  </button>
-                </SpotlightCard>
-              </div>
-            );
-          })}
-        </div>
+        {/* Horizontal interactive scratch card (replaces previous 3-card deck in same footprint) */}
+        <ScratchCard theme={theme} />
 
         {/* Clean compact stats row */}
         <div className="h10-stats hero-fade">

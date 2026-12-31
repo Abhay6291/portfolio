@@ -664,7 +664,7 @@
 }
 
 [data-theme='light'] .hero-ambient {
-  background: radial-gradient(circle, rgba(212, 255, 63, 0.24) 0%, transparent 66%);
+  background: radial-gradient(circle, rgba(9, 124, 76, 0.18) 0%, transparent 66%);
 }
 
 .hero-inner {
@@ -906,7 +906,7 @@
 }
 
 [data-theme='light'] .hero-stat-suffix {
-  color: var(--ink-muted);
+  color: var(--accent);
 }
 
 .hero-stat-label {
@@ -1945,7 +1945,7 @@
 }
 
 [data-theme='light'] .modal-metric-val {
-  color: var(--ink);
+  color: var(--accent);
 }
 
 .modal-metric-lbl {
@@ -2110,7 +2110,7 @@
 }
 
 [data-theme='light'] .footer-copy-icon {
-  color: var(--ink);
+  color: var(--accent);
 }
 
 .footer-grid {
@@ -5160,15 +5160,6 @@
   );
 }
 
-[data-theme='light'] .h10-veil {
-  background: radial-gradient(
-    ellipse 66% 50% at 50% 30%,
-    rgba(247, 248, 247, 0.9) 0%,
-    rgba(247, 248, 247, 0.56) 54%,
-    transparent 88%
-  );
-}
-
 .h10-inner {
   position: relative;
   z-index: var(--z-content);
@@ -5235,161 +5226,207 @@
   justify-content: center;
 }
 
-/* Three stacked fanned project cards */
-.h10-deck {
+/* ============================================================
+ * HORIZONTAL HERO SCRATCH CARD (compact footprint)
+ * ============================================================ */
+
+.scratch-wrap {
+  width: 100%;
+  max-width: 760px;
+  margin-top: clamp(2rem, 3.8vw, 2.8rem);
+}
+
+.scratch-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
+  margin-bottom: 0.55rem;
+  padding: 0 0.25rem;
+}
+
+.scratch-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.scratch-text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  padding: 0.24rem 0.62rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-secondary);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+}
+
+.scratch-text-btn:hover,
+.scratch-text-btn.is-accent {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.scratch-card {
   position: relative;
   width: 100%;
-  max-width: 1020px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: end;
-  margin-top: clamp(2.4rem, 4.4vw, 3.6rem);
-  padding: 0.5rem 0 0.75rem;
-}
-
-.h10-card-slot {
-  position: relative;
-  min-width: 0;
-  transition: transform 0.38s var(--ease-expo), opacity 0.28s ease;
-  will-change: transform;
-}
-
-.h10-card-slot.is-left {
-  z-index: 1;
-  transform: translate(18%, 22px) rotate(-4.5deg) scale(0.92);
-}
-
-.h10-card-slot.is-center {
-  z-index: 3;
-  transform: translateY(-6px) scale(1.03);
-}
-
-.h10-card-slot.is-right {
-  z-index: 1;
-  transform: translate(-18%, 22px) rotate(4.5deg) scale(0.92);
-}
-
-/* Subtle interactive focus when hovering or keyboard-focusing any card */
-.h10-deck.has-hover .h10-card-slot:not(.is-hovered) {
-  opacity: 0.78;
-}
-
-.h10-card-slot.is-left.is-hovered {
-  z-index: 6;
-  opacity: 1;
-  transform: translate(6%, -6px) rotate(-1deg) scale(1.02);
-}
-
-.h10-card-slot.is-center.is-hovered {
-  z-index: 6;
-  opacity: 1;
-  transform: translateY(-14px) scale(1.05);
-}
-
-.h10-card-slot.is-right.is-hovered {
-  z-index: 6;
-  opacity: 1;
-  transform: translate(-6%, -6px) rotate(1deg) scale(1.02);
-}
-
-.h10-spot-card {
-  padding: 0;
+  min-height: 184px;
   border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  transition: border-color 0.25s ease;
 }
 
-.h10-card-btn {
+.scratch-card.is-revealed {
+  border-color: var(--accent);
+}
+
+.scratch-payload {
+  min-height: 184px;
+  padding: 1.25rem 1.5rem 1.1rem;
   display: flex;
   flex-direction: column;
-  width: 100%;
-  text-align: left;
-  cursor: pointer;
+  justify-content: space-between;
+  gap: 0.75rem;
 }
 
-.h10-card-media {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
-  background: #080d0a;
-}
-
-.h10-card-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.6s var(--ease-expo);
-}
-
-.h10-card-slot.is-hovered .h10-card-media img {
-  transform: scale(1.04);
-}
-
-.h10-card-scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(5, 7, 6, 0.56), transparent 55%);
-  pointer-events: none;
-}
-
-.h10-card-badge {
-  position: absolute;
-  top: 0.7rem;
-  left: 0.7rem;
-  padding: 0.24rem 0.58rem;
-  border-radius: 999px;
-  background: rgba(5, 7, 6, 0.84);
-  color: #eef4f0;
-  font-size: 0.58rem;
-  letter-spacing: 0.1em;
-}
-
-.h10-card-footer {
+.scratch-payload-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.85rem 1rem 0.95rem;
 }
 
-.h10-card-text {
-  min-width: 0;
+.scratch-cat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
 }
 
-.h10-card-idx {
-  display: block;
+.scratch-cat-icon {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.scratch-status {
   font-size: 0.6rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+}
+
+.scratch-card.is-revealed .scratch-status {
   color: var(--accent);
 }
 
-.h10-card-title {
-  margin-top: 0.2rem;
-  font-size: 0.96rem;
-  font-weight: 500;
+.scratch-payload-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+}
+
+.scratch-prompt {
+  font-size: clamp(1rem, 1.5vw, 1.16rem);
+  font-weight: 600;
+  line-height: 1.32;
+  letter-spacing: -0.015em;
   color: var(--ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-.h10-card-arrow {
-  width: 30px;
-  height: 30px;
-  border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  display: grid;
-  place-items: center;
+.scratch-detail {
+  font-size: 0.9rem;
+  line-height: 1.5;
   color: var(--ink-secondary);
-  flex-shrink: 0;
-  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-.h10-card-slot.is-hovered .h10-card-arrow {
+.scratch-detail.is-code {
+  font-size: 0.82rem;
+  color: var(--accent);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  padding: 0.36rem 0.62rem;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.scratch-payload-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--border);
+}
+
+.scratch-foot-note {
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.scratch-answer-btn {
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  padding: 0.2rem 0.58rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.scratch-answer-btn:hover {
   background: var(--accent);
   color: var(--accent-ink);
-  border-color: var(--accent);
+}
+
+.scratch-answer {
+  font-size: 0.72rem;
+  color: var(--ok);
+  word-break: break-word;
+}
+
+.scratch-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+  opacity: 1;
+  transition: opacity 0.38s var(--ease-expo);
+}
+
+.scratch-canvas.is-cleared {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .scratch-payload {
+    padding: 1.05rem 1.15rem 0.95rem;
+    min-height: 196px;
+  }
+
+  .scratch-card {
+    min-height: 196px;
+  }
 }
 
 /* Compact centered proof strip */
@@ -5735,13 +5772,13 @@
 [data-theme='light'] .h10-art {
   background:
     radial-gradient(
-      ellipse 60% 44% at 50% 8%,
-      rgba(11, 122, 75, 0.11) 0%,
-      rgba(11, 122, 75, 0.05) 46%,
+      ellipse 64% 48% at 50% 6%,
+      rgba(9, 124, 76, 0.18) 0%,
+      rgba(9, 124, 76, 0.08) 46%,
       transparent 78%
     ),
-    linear-gradient(to right, rgba(11, 122, 75, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(11, 122, 75, 0.045) 1px, transparent 1px);
+    linear-gradient(to right, rgba(9, 124, 76, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(9, 124, 76, 0.065) 1px, transparent 1px);
   background-size: 100% 100%, 46px 46px, 46px 46px;
   background-position: center top, center center, center center;
 }
@@ -5758,10 +5795,10 @@
 
 [data-theme='light'] .h10-art.has-live-grid {
   background: radial-gradient(
-    ellipse 60% 44% at 50% 8%,
-    rgba(11, 122, 75, 0.09) 0%,
-    rgba(11, 122, 75, 0.04) 46%,
-    transparent 78%
+    ellipse 64% 48% at 50% 6%,
+    rgba(9, 124, 76, 0.17) 0%,
+    rgba(9, 124, 76, 0.07) 48%,
+    transparent 80%
   );
 }
 
@@ -5778,9 +5815,9 @@
 
 [data-theme='light'] .h10-veil {
   background: radial-gradient(
-    ellipse 54% 36% at 50% 27%,
-    rgba(247, 248, 247, 0.62) 0%,
-    rgba(247, 248, 247, 0.24) 58%,
-    transparent 90%
+    ellipse 50% 34% at 50% 27%,
+    rgba(235, 240, 236, 0.56) 0%,
+    rgba(235, 240, 236, 0.2) 56%,
+    transparent 88%
   );
 }

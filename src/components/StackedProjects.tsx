@@ -112,7 +112,7 @@ export function StackedProjects({ projects, onOpenProject }: StackedProjectsProp
               trigger: nextWrap,
               start: 'top 88%',
               end: 'top 22%',
-              scrub: true,
+              scrub: 0.4,
             },
           });
         });

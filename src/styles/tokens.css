@@ -46,43 +46,43 @@
 }
 
 [data-theme='light'] {
-  /* Core Surfaces — Crisp Swiss Technical Light */
-  --bg: #f7f8f7;
-  --bg-subtle: #eef1ef;
-  --surface: #ffffff;
-  --surface-elevated: #f3f5f4;
-  --surface-glass: rgba(255, 255, 255, 0.82);
-  --surface-glass-strong: rgba(255, 255, 255, 0.94);
+  /* Core Surfaces — Tactical Sage Field-Manual Light (rich depth, zero flat white) */
+  --bg: #ebf0ec;
+  --bg-subtle: #dfe7e1;
+  --surface: #f8fbf9;
+  --surface-elevated: #edf3ef;
+  --surface-glass: rgba(235, 242, 237, 0.84);
+  --surface-glass-strong: rgba(242, 247, 244, 0.95);
 
-  /* Ink / Foreground */
-  --ink: #0e1712;
-  --ink-secondary: #3a4a42;
-  --ink-muted: #62726a;
-  --ink-inverse: #ffffff;
+  /* Ink / Foreground — Deep Pine Charcoal (never harsh pure black) */
+  --ink: #0c1812;
+  --ink-secondary: #2e4238;
+  --ink-muted: #52685d;
+  --ink-inverse: #f6fbf8;
 
-  /* Lines & Borders */
-  --border: rgba(14, 23, 18, 0.09);
-  --border-strong: rgba(14, 23, 18, 0.17);
-  --border-accent: rgba(11, 122, 75, 0.45);
+  /* Lines & Borders — Crisp Emerald-Tinted Rules */
+  --border: rgba(11, 66, 42, 0.12);
+  --border-strong: rgba(9, 124, 76, 0.28);
+  --border-accent: rgba(9, 124, 76, 0.58);
 
-  /* Brand Accent — Deep Forest Emerald with crisp white ink */
-  --accent: #0b7a4b;
-  --accent-soft: #e6f4ec;
-  --accent-ink: #ffffff;
+  /* Brand Accent — Vivid Accessible Forest Emerald */
+  --accent: #097c4c;
+  --accent-soft: rgba(9, 124, 76, 0.12);
+  --accent-ink: #f6fbf8;
 
   /* Semantic Colors */
-  --danger: #c82849;
-  --warn: #b46900;
-  --ok: #0b7a4b;
+  --danger: #bf2646;
+  --warn: #a66000;
+  --ok: #097c4c;
 
   /* Dot grid */
-  --dot-base: rgba(14, 23, 18, 0.11);
-  --dot-active: #0b7a4b;
+  --dot-base: rgba(9, 70, 44, 0.14);
+  --dot-active: #097c4c;
 
-  /* Soft Architectural Elevation */
-  --shadow-card: 0 10px 28px -16px rgba(14, 23, 18, 0.14);
-  --shadow-lg: 0 24px 58px -20px rgba(14, 23, 18, 0.16);
-  --shadow-dock: 0 14px 36px -12px rgba(14, 23, 18, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  /* Pine-Tinted Architectural Elevation */
+  --shadow-card: 0 12px 30px -16px rgba(10, 42, 28, 0.18), 0 1px 0 rgba(255, 255, 255, 0.72) inset;
+  --shadow-lg: 0 26px 60px -22px rgba(10, 42, 28, 0.22), 0 1px 0 rgba(255, 255, 255, 0.75) inset;
+  --shadow-dock: 0 14px 36px -12px rgba(10, 42, 28, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 :root {

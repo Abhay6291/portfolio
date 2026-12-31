@@ -62,6 +62,13 @@ export function App() {
   );
 
   useEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, []);
+
+  useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     document.documentElement.setAttribute('data-color-scheme', theme);
   }, [theme]);
@@ -72,18 +79,28 @@ export function App() {
     if (prefersReduced || readerMode) return;
 
     const lenis = new Lenis({
-      duration: 0.82,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      duration: 0.95,
+      easing: (t) => 1 - Math.pow(1 - t, 4),
       smoothWheel: true,
+      touchMultiplier: 1.4,
     });
     lenisRef.current = lenis;
+    // Always start right at the top hero section when Lenis attaches
+    lenis.scrollTo(0, { immediate: true, force: true });
 
+    let ticking = false;
     lenis.on('scroll', () => {
       ScrollTrigger.update();
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const ratio = max > 0 ? Math.min(1, Math.max(0, lenis.scroll / max)) : 0;
-      if (progressBarRef.current) {
-        progressBarRef.current.style.transform = `scaleX(${ratio})`;
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(() => {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = max > 0 ? Math.min(1, Math.max(0, lenis.scroll / max)) : 0;
+          if (progressBarRef.current) {
+            progressBarRef.current.style.transform = `scaleX(${ratio})`;
+          }
+          ticking = false;
+        });
       }
     });
 
@@ -127,9 +144,26 @@ export function App() {
   useEffect(() => {
     const lenis = lenisRef.current;
     if (!lenis) return;
-    if (menuOpen || selectedProject || selectedPost) lenis.stop();
+    if (!preloaderDone || menuOpen || selectedProject || selectedPost) lenis.stop();
     else lenis.start();
-  }, [menuOpen, selectedProject, selectedPost]);
+  }, [preloaderDone, menuOpen, selectedProject, selectedPost]);
+
+  // After preloader exits, lock scroll cleanly at top Hero section and sync ScrollTrigger
+  useEffect(() => {
+    if (!preloaderDone || readerMode) return;
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    const lenis = lenisRef.current;
+    if (lenis) {
+      lenis.scrollTo(0, { immediate: true, force: true });
+      lenis.start();
+    }
+    const id = requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => cancelAnimationFrame(id);
+  }, [preloaderDone, readerMode]);
+
+  const handlePreloaderComplete = useCallback(() => {
+    setPreloaderDone(true);
+  }, []);
 
   const handleNavigate = useCallback((id: string) => {
     const lenis = lenisRef.current;
@@ -169,7 +203,7 @@ export function App() {
       {!readerMode && <CustomCursor />}
 
       {!preloaderDone && !readerMode && (
-        <Preloader onComplete={() => setPreloaderDone(true)} />
+        <Preloader onComplete={handlePreloaderComplete} />
       )}
 
       <FloatingNav
@@ -205,10 +239,8 @@ export function App() {
             <Hero
               ready={preloaderDone}
               theme={theme}
-              projects={projectsWithImages}
               latestPost={latestWriteup}
               onNavigate={handleNavigate}
-              onOpenProject={(p) => setSelectedProject(p)}
               onOpenPost={(post) => setSelectedPost(post)}
             />
             <StackedProjects
