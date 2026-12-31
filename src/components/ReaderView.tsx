@@ -1,23 +1,99 @@
+import { useEffect, useState, type CSSProperties } from 'react';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { Badge } from '@astryxdesign/core/Badge';
 import { PROFILE, PROJECTS } from '../data/portfolio';
+import securityBoatLogo from '../assets/securityboat.png';
+import SpotlightCard from './SpotlightCard';
 
 interface ReaderViewProps {
+  theme: 'dark' | 'light';
   onExit: () => void;
 }
 
+const QUICK_JUMP_SECTIONS = [
+  { id: 'rv-about', short: '01 About' },
+  { id: 'rv-projects', short: '02 Projects' },
+  { id: 'rv-experience', short: '03 Experience' },
+  { id: 'rv-skills', short: '04 Skills' },
+  { id: 'rv-education', short: '05 Education' },
+] as const;
+
 /**
- * Distraction-free, resume-style Reader View.
- * Zero scroll choreography or ambient animations — pure structured information
- * in the exact order: About me -> Projects -> Experience -> Skills -> Education.
+ * Resume-style Reader View enhanced with React Bits SpotlightCard
+ * and a compact sticky quick-jump bar.
+ * Exact section order: About me -> Projects -> Experience -> Skills -> Education.
  */
-export function ReaderView({ onExit }: ReaderViewProps) {
+export function ReaderView({ theme, onExit }: ReaderViewProps) {
+  const [activeSec, setActiveSec] = useState<string>('rv-about');
+
+  // Scroll-spy for the compact quick-jump pill bar (pure native scrolling)
+  useEffect(() => {
+    const observers: IntersectionObserver[] = [];
+    QUICK_JUMP_SECTIONS.forEach(({ id }) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const obs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) setActiveSec(id);
+          });
+        },
+        { rootMargin: '-22% 0px -62% 0px', threshold: 0.01 }
+      );
+      obs.observe(el);
+      observers.push(obs);
+    });
+    return () => observers.forEach((o) => o.disconnect());
+  }, []);
+
+  const jumpTo = (id: string) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    setActiveSec(id);
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+  };
+
+  // Exact tokens.css color binding for React Bits SpotlightCard
+  const spotlightColor = theme === 'dark' ? '#2eff7b' : '#0b7a4b';
+  const spotlightStyle = {
+    '--spotlight-card-surface': 'var(--bg-subtle)',
+    '--spotlight-card-border': 'var(--border-strong)',
+    '--spotlight-card-shadow': 'none',
+  } as CSSProperties;
+
   return (
     <article className="reader-view" aria-label="Resume reader view">
-      <div className="reader-toolbar no-print">
-        <button type="button" className="reader-tool-btn mono" onClick={onExit}>
-          <ArrowLeft size={14} />
-          <span>Back to Portfolio</span>
-        </button>
+      {/* Compact sticky quick-jump bar */}
+      <div className="reader-quickbar-wrap no-print">
+        <div className="reader-quickbar">
+          <button
+            type="button"
+            className="reader-back-pill mono"
+            onClick={onExit}
+            aria-label="Back to full portfolio"
+          >
+            <ArrowLeft size={13} />
+            <span>Back</span>
+          </button>
+
+          <nav className="reader-jump-nav" aria-label="Resume sections">
+            {QUICK_JUMP_SECTIONS.map((sec) => {
+              const active = activeSec === sec.id;
+              return (
+                <button
+                  key={sec.id}
+                  type="button"
+                  onClick={() => jumpTo(sec.id)}
+                  className={`reader-jump-pill mono ${active ? 'is-active' : ''}`}
+                  aria-current={active ? 'true' : undefined}
+                >
+                  {sec.short}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
       </div>
 
       <div className="reader-sheet">
@@ -48,21 +124,33 @@ export function ReaderView({ onExit }: ReaderViewProps) {
         </header>
 
         {/* 1] About me */}
-        <section className="reader-section" aria-labelledby="rv-about">
-          <h2 id="rv-about" className="reader-sec-title mono">
+        <section id="rv-about" className="reader-section" aria-labelledby="rv-about-h">
+          <h2 id="rv-about-h" className="reader-sec-title mono">
             01 · About Me
           </h2>
           <p className="reader-body">{PROFILE.summary}</p>
         </section>
 
         {/* 2] Projects */}
-        <section className="reader-section" aria-labelledby="rv-projects">
-          <h2 id="rv-projects" className="reader-sec-title mono">
+        <section id="rv-projects" className="reader-section" aria-labelledby="rv-projects-h">
+          <h2 id="rv-projects-h" className="reader-sec-title mono">
             02 · Projects
           </h2>
-          <div className="reader-items">
+          <div className="reader-card-stack">
             {PROJECTS.map((project) => (
-              <div key={project.id} className="reader-item">
+              <SpotlightCard
+                key={project.id}
+                theme={theme}
+                spotlightColor={spotlightColor}
+                intensity={theme === 'dark' ? 0.08 : 0.14}
+                borderGlow={0.45}
+                spotlightSize={280}
+                softness={0.85}
+                proximity={64}
+                flare={false}
+                className="reader-spot-card"
+                style={spotlightStyle}
+              >
                 <div className="reader-item-head">
                   <div>
                     <h3 className="reader-item-title">
@@ -94,37 +182,60 @@ export function ReaderView({ onExit }: ReaderViewProps) {
                     <li key={h}>{h}</li>
                   ))}
                 </ul>
-              </div>
+              </SpotlightCard>
             ))}
           </div>
         </section>
 
         {/* 3] Experience */}
-        <section className="reader-section" aria-labelledby="rv-experience">
-          <h2 id="rv-experience" className="reader-sec-title mono">
+        <section id="rv-experience" className="reader-section" aria-labelledby="rv-experience-h">
+          <h2 id="rv-experience-h" className="reader-sec-title mono">
             03 · Experience
           </h2>
-          <div className="reader-items">
+          <div className="reader-card-stack">
             {PROFILE.experience.map((exp) => (
-              <div key={exp.org} className="reader-item">
-                <div className="reader-item-head">
-                  <div>
-                    <h3 className="reader-item-title">
-                      {exp.role}, {exp.org}
-                    </h3>
-                    <div className="reader-item-sub mono">{exp.location}</div>
+              <SpotlightCard
+                key={exp.org}
+                theme={theme}
+                spotlightColor={spotlightColor}
+                intensity={theme === 'dark' ? 0.08 : 0.14}
+                borderGlow={0.45}
+                spotlightSize={280}
+                softness={0.85}
+                proximity={64}
+                flare={false}
+                className="reader-spot-card"
+                style={spotlightStyle}
+              >
+                <div className="reader-exp-grid">
+                  <div className="exp-logo-frame reader-exp-logo">
+                    <img
+                      src={securityBoatLogo}
+                      alt={`${exp.org} logo`}
+                      className="exp-logo-img"
+                    />
                   </div>
-                  <div className="reader-item-right mono">{exp.period}</div>
+                  <div className="reader-exp-content">
+                    <div className="reader-item-head">
+                      <div>
+                        <h3 className="reader-item-title">
+                          {exp.role}, {exp.org}
+                        </h3>
+                        <div className="reader-item-sub mono">{exp.location}</div>
+                      </div>
+                      <div className="reader-item-right mono">{exp.period}</div>
+                    </div>
+                    <p className="reader-body">{exp.highlight}</p>
+                  </div>
                 </div>
-                <p className="reader-body">{exp.highlight}</p>
-              </div>
+              </SpotlightCard>
             ))}
           </div>
         </section>
 
         {/* 4] Skills */}
-        <section className="reader-section" aria-labelledby="rv-skills">
-          <h2 id="rv-skills" className="reader-sec-title mono">
+        <section id="rv-skills" className="reader-section" aria-labelledby="rv-skills-h">
+          <h2 id="rv-skills-h" className="reader-sec-title mono">
             04 · Skills
           </h2>
           <div className="reader-skills-grid">
@@ -148,9 +259,9 @@ export function ReaderView({ onExit }: ReaderViewProps) {
           </div>
         </section>
 
-        {/* 5] Education */}
-        <section className="reader-section" aria-labelledby="rv-education">
-          <h2 id="rv-education" className="reader-sec-title mono">
+        {/* 5] Education & Certifications */}
+        <section id="rv-education" className="reader-section" aria-labelledby="rv-education-h">
+          <h2 id="rv-education-h" className="reader-sec-title mono">
             05 · Education &amp; Certifications
           </h2>
           <div className="reader-edu-list">
@@ -164,15 +275,40 @@ export function ReaderView({ onExit }: ReaderViewProps) {
 
           <div className="reader-subblock">
             <h3 className="reader-sub-title mono">CERTIFICATIONS</h3>
-            <ul className="reader-bullets">
+            <div className="reader-cert-stack">
               {PROFILE.certifications.map((cert) => (
-                <li key={cert.title}>
-                  <strong>{cert.title}</strong>, {cert.issuer} ({cert.date})
-                  {cert.detail ? `: ${cert.detail}` : ''}
-                  {cert.credentialId ? ` [ID: ${cert.credentialId}]` : ''}
-                </li>
+                <SpotlightCard
+                  key={cert.title}
+                  theme={theme}
+                  spotlightColor={spotlightColor}
+                  intensity={theme === 'dark' ? 0.08 : 0.14}
+                  borderGlow={0.42}
+                  spotlightSize={240}
+                  softness={0.85}
+                  proximity={56}
+                  flare={false}
+                  className="reader-spot-card is-compact"
+                  style={spotlightStyle}
+                >
+                  <div className="cert-top">
+                    <div>
+                      <h4 className="cert-title">{cert.title}</h4>
+                      <div className="cert-issuer mono">
+                        {cert.issuer} · {cert.date}
+                      </div>
+                    </div>
+                    <Badge
+                      variant={cert.kind === 'CTF CERT' ? 'info' : 'success'}
+                      label={cert.kind === 'CTF CERT' ? 'CTF' : 'Cert'}
+                    />
+                  </div>
+                  {cert.detail && <p className="cert-detail">{cert.detail}</p>}
+                  {cert.credentialId && (
+                    <div className="cert-id mono">ID: {cert.credentialId}</div>
+                  )}
+                </SpotlightCard>
               ))}
-            </ul>
+            </div>
           </div>
         </section>
       </div>

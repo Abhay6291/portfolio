@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import { BookOpen, Moon, Sun } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
 import logoGif from '../assets/logo.gif';
@@ -10,7 +10,7 @@ interface FloatingNavProps {
   onToggleReader: () => void;
   menuOpen: boolean;
   onToggleMenu: () => void;
-  scrollProgress: number;
+  progressBarRef: RefObject<HTMLDivElement | null>;
   onNavigate: (id: string) => void;
 }
 
@@ -25,7 +25,7 @@ export function FloatingNav({
   onToggleReader,
   menuOpen,
   onToggleMenu,
-  scrollProgress,
+  progressBarRef,
   onNavigate,
 }: FloatingNavProps) {
   const [time, setTime] = useState('');
@@ -121,8 +121,9 @@ export function FloatingNav({
 
         {!readerMode && (
           <div
+            ref={progressBarRef}
             className="nav-progress"
-            style={{ transform: `scaleX(${Math.min(1, Math.max(0, scrollProgress))})` }}
+            style={{ transform: 'scaleX(0)' }}
             aria-hidden="true"
           />
         )}

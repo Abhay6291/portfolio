@@ -1,23 +1,16 @@
 import { useMemo, useState } from 'react';
-import {
-  ArrowRight,
-  ArrowUpRight,
-  BookOpen,
-  ChevronDown,
-  FileText,
-  FolderOpen,
-  Terminal,
-} from 'lucide-react';
-import { Badge } from '@astryxdesign/core/Badge';
+import { ArrowRight, BookOpen, FileText, Terminal } from 'lucide-react';
 import { BLOG_POSTS, type BlogPost } from '../data/portfolio';
 import {
   PORTSWIGGER_TOPICS,
   type LabDifficulty,
   type PortSwiggerLab,
 } from '../data/writeups/portswigger-labs';
+import { ArcGallery, type ArcCardItem } from './ArcGallery';
 import { SplitText } from './SplitText';
 
 interface BlogSectionProps {
+  theme: 'dark' | 'light';
   onOpenPost: (post: BlogPost) => void;
 }
 
@@ -49,17 +42,14 @@ function labToBlogPost(topicName: string, lab: PortSwiggerLab): BlogPost {
 }
 
 /**
- * Organized Write-ups & Notes section:
- * - Machines (HTB / THM sub-filter, latest box slightly larger)
- * - PortSwigger Labs (pinned README + Topic -> Sub-category -> Lab accordion)
- * - Articles (general blog posts)
+ * Organized Write-ups & Notes section powered by a gallery-5 inspired
+ * draggable arc carousel while keeping all primary tabs and sub-filters intact.
  */
-export function BlogSection({ onOpenPost }: BlogSectionProps) {
+export function BlogSection({ theme, onOpenPost }: BlogSectionProps) {
   const [tab, setTab] = useState<PrimaryTab>('machines');
   const [machineFilter, setMachineFilter] = useState<MachineFilter>('All');
-  const [openTopics, setOpenTopics] = useState<Record<string, boolean>>({
-    authentication: true,
-  });
+  const [psTopicId, setPsTopicId] = useState<string>(PORTSWIGGER_TOPICS[0]?.id ?? 'authentication');
+  const [psSubFilter, setPsSubFilter] = useState<string>('All');
 
   const sortedPosts = useMemo(
     () => [...BLOG_POSTS].sort((a, b) => b.sortDate.localeCompare(a.sortDate)),
@@ -100,17 +90,76 @@ export function BlogSection({ onOpenPost }: BlogSectionProps) {
     [sortedPosts]
   );
 
+  const activeTopic = useMemo(
+    () => PORTSWIGGER_TOPICS.find((t) => t.id === psTopicId) ?? PORTSWIGGER_TOPICS[0],
+    [psTopicId]
+  );
+
+  const psLabsFiltered = useMemo(() => {
+    if (!activeTopic) return [];
+    if (psSubFilter === 'All') {
+      return activeTopic.subCategories.flatMap((sub) => sub.labs);
+    }
+    const found = activeTopic.subCategories.find((s) => s.name === psSubFilter);
+    return found ? found.labs : [];
+  }, [activeTopic, psSubFilter]);
+
   const articles = useMemo(
     () => sortedPosts.filter((p) => p.platform === 'General'),
     [sortedPosts]
   );
 
-  const featuredMachine = machinesFiltered[0];
-  const restMachines = machinesFiltered.slice(1);
+  const machineArcItems = useMemo<ArcCardItem[]>(
+    () =>
+      machinesFiltered.map((post, i) => ({
+        id: post.id,
+        code: `${post.platform}.${String(i + 1).padStart(2, '0')}`,
+        badge: i === 0 ? 'Latest' : post.platform,
+        badgeVariant: i === 0 ? 'success' : 'neutral',
+        meta: `${post.date.toUpperCase()}${post.targetOs ? ` · ${post.targetOs}` : ''}`,
+        title: post.title,
+        summary: post.summary,
+        footerLeft: `${post.readTime} read`,
+        chain: post.attackChain,
+        actionLabel: 'Read write-up',
+        onOpen: () => onOpenPost(post),
+      })),
+    [machinesFiltered, onOpenPost]
+  );
 
-  const toggleTopic = (id: string) => {
-    setOpenTopics((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
+  const psArcItems = useMemo<ArcCardItem[]>(
+    () =>
+      psLabsFiltered.map((lab, i) => ({
+        id: lab.id,
+        code: `LAB.${String(i + 1).padStart(2, '0')}`,
+        badge: lab.difficulty,
+        badgeVariant: labDifficultyVariant(lab.difficulty),
+        meta: `${lab.date.toUpperCase()} · ${lab.subCategory}`,
+        title: lab.title,
+        summary: lab.summary,
+        footerLeft: `${lab.readTime} read`,
+        actionLabel: 'Read lab',
+        onOpen: () => onOpenPost(labToBlogPost(activeTopic?.name ?? 'Authentication', lab)),
+      })),
+    [psLabsFiltered, activeTopic, onOpenPost]
+  );
+
+  const articleArcItems = useMemo<ArcCardItem[]>(
+    () =>
+      articles.map((post, i) => ({
+        id: post.id,
+        code: `ART.${String(i + 1).padStart(2, '0')}`,
+        badge: post.isSample ? 'Sample' : 'Article',
+        badgeVariant: post.isSample ? 'info' : 'success',
+        meta: post.date.toUpperCase(),
+        title: post.title,
+        summary: post.summary,
+        footerLeft: `${post.readTime} read`,
+        actionLabel: post.isSample ? 'Preview' : 'Read article',
+        onOpen: () => onOpenPost(post),
+      })),
+    [articles, onOpenPost]
+  );
 
   return (
     <section id="blog" className="blog-section blog-section-compact">
@@ -163,7 +212,7 @@ export function BlogSection({ onOpenPost }: BlogSectionProps) {
           </div>
         </div>
 
-        {/* === MACHINES TAB (HTB / THM) === */}
+        {/* === MACHINES TAB (HTB / THM sub-filters preserved) === */}
         {tab === 'machines' && (
           <div className="blog-tab-panel">
             <div className="blog-subfilter-row" role="group" aria-label="Filter machines by platform">
@@ -179,93 +228,21 @@ export function BlogSection({ onOpenPost }: BlogSectionProps) {
               ))}
             </div>
 
-            {machinesFiltered.length === 0 ? (
+            {machineArcItems.length === 0 ? (
               <div className="blog-empty mono">
                 No {machineFilter} machine write-ups published yet. Coming soon.
               </div>
             ) : (
-              <>
-                {featuredMachine && (
-                  <button
-                    type="button"
-                    className="blog-latest-card"
-                    onClick={() => onOpenPost(featuredMachine)}
-                    data-cursor="READ"
-                  >
-                    <div className="blc-head">
-                      <div className="blc-meta mono">
-                        <Terminal size={12} className="bf-icon" />
-                        <span>LATEST · {featuredMachine.platform}</span>
-                        <span className="bf-dot">·</span>
-                        <span>{featuredMachine.date.toUpperCase()}</span>
-                        {featuredMachine.targetOs && (
-                          <>
-                            <span className="bf-dot">·</span>
-                            <span>{featuredMachine.targetOs}</span>
-                          </>
-                        )}
-                      </div>
-                      <span className="blc-read mono">
-                        Read ({featuredMachine.readTime}) <ArrowRight size={13} />
-                      </span>
-                    </div>
-
-                    <div className="blc-body">
-                      <h3 className="blc-title">{featuredMachine.title}</h3>
-                      <p className="blc-summary">{featuredMachine.summary}</p>
-                    </div>
-
-                    {featuredMachine.attackChain && featuredMachine.attackChain.length > 0 && (
-                      <div className="blc-chain mono">
-                        {featuredMachine.attackChain.map((step, idx) => (
-                          <span key={step} className="bf-chain-step">
-                            {idx > 0 && <span className="bf-chain-arrow">→</span>}
-                            <span
-                              className={
-                                idx === featuredMachine.attackChain!.length - 1
-                                  ? 'bf-chain-end'
-                                  : ''
-                              }
-                            >
-                              {step}
-                            </span>
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </button>
-                )}
-
-                {restMachines.length > 0 && (
-                  <div className="blog-compact-list">
-                    {restMachines.map((post) => (
-                      <button
-                        key={post.id}
-                        type="button"
-                        className="blog-compact-row"
-                        onClick={() => onOpenPost(post)}
-                        data-cursor="READ"
-                      >
-                        <span className="bcr-date mono">{post.date}</span>
-                        <span className="bcr-main">
-                          <Terminal size={13} className="blog-icon" />
-                          <span className="bcr-title">{post.title}</span>
-                        </span>
-                        <span className="bcr-right">
-                          <span className="bcr-plat mono">{post.platform}</span>
-                          <span className="bcr-time mono">{post.readTime}</span>
-                          <ArrowUpRight size={14} className="blog-arrow" />
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </>
+              <ArcGallery
+                items={machineArcItems}
+                theme={theme}
+                ariaLabel="Machine write-ups carousel"
+              />
             )}
           </div>
         )}
 
-        {/* === PORTSWIGGER LABS TAB (README + Topic -> Sub-category -> Labs) === */}
+        {/* === PORTSWIGGER LABS TAB (README strip + Topic & Sub-category filters preserved) === */}
         {tab === 'portswigger' && (
           <div className="blog-tab-panel">
             {pinnedReadme && (
@@ -278,7 +255,11 @@ export function BlogSection({ onOpenPost }: BlogSectionProps) {
                 <span className="ps-readme-left">
                   <BookOpen size={14} className="bf-icon" />
                   <span className="ps-readme-title">{pinnedReadme.title}</span>
-                  <span className="ps-readme-hint mono">Overview, roadmap &amp; repo structure</span>
+                  <span className="ps-readme-hint mono">
+                    {activeTopic
+                      ? `${activeTopic.name} · ${psLabsFiltered.length} shown / ${activeTopic.totalLabs} total`
+                      : 'Overview & progress'}
+                  </span>
                 </span>
                 <span className="blc-read mono">
                   Open README <ArrowRight size={13} />
@@ -286,122 +267,68 @@ export function BlogSection({ onOpenPost }: BlogSectionProps) {
               </button>
             )}
 
-            <div className="ps-topics-list">
-              {PORTSWIGGER_TOPICS.map((topic) => {
-                const doneCount = topic.subCategories.reduce(
-                  (s, sub) => s + sub.labs.length,
-                  0
-                );
-                const pct = Math.min(100, Math.round((doneCount / topic.totalLabs) * 100));
-                const isOpen = !!openTopics[topic.id];
+            <div className="blog-subfilter-row" role="group" aria-label="Filter PortSwigger topics">
+              {PORTSWIGGER_TOPICS.map((topic) => (
+                <button
+                  key={topic.id}
+                  type="button"
+                  className={`blog-sub-pill mono ${psTopicId === topic.id ? 'is-active' : ''}`}
+                  onClick={() => {
+                    setPsTopicId(topic.id);
+                    setPsSubFilter('All');
+                  }}
+                >
+                  {topic.name} ({topic.subCategories.reduce((s, x) => s + x.labs.length, 0)}/{topic.totalLabs})
+                </button>
+              ))}
 
-                return (
-                  <div key={topic.id} className="ps-topic-card">
+              {activeTopic && (
+                <>
+                  <span className="ps-filter-divider" aria-hidden="true">|</span>
+                  <button
+                    type="button"
+                    className={`blog-sub-pill mono ${psSubFilter === 'All' ? 'is-active' : ''}`}
+                    onClick={() => setPsSubFilter('All')}
+                  >
+                    All ({activeTopic.subCategories.reduce((s, x) => s + x.labs.length, 0)})
+                  </button>
+                  {activeTopic.subCategories.map((sub) => (
                     <button
+                      key={sub.name}
                       type="button"
-                      className="ps-topic-trigger"
-                      onClick={() => toggleTopic(topic.id)}
-                      aria-expanded={isOpen}
+                      className={`blog-sub-pill mono ${psSubFilter === sub.name ? 'is-active' : ''}`}
+                      onClick={() => setPsSubFilter(sub.name)}
                     >
-                      <div className="ps-topic-left">
-                        <FolderOpen size={16} className="bf-icon" />
-                        <div>
-                          <div className="ps-topic-name-row">
-                            <span className="ps-topic-name">{topic.name}</span>
-                            <span className="ps-topic-count mono">
-                              {doneCount} / {topic.totalLabs} labs
-                            </span>
-                          </div>
-                          <p className="ps-topic-desc">{topic.description}</p>
-                        </div>
-                      </div>
-
-                      <div className="ps-topic-right">
-                        <div className="ps-topic-progress" aria-hidden="true">
-                          <div
-                            className="ps-topic-progress-fill"
-                            style={{ width: `${pct}%` }}
-                          />
-                        </div>
-                        <ChevronDown
-                          size={16}
-                          className={`ps-topic-chevron ${isOpen ? 'is-open' : ''}`}
-                        />
-                      </div>
+                      {sub.name} ({sub.labs.length})
                     </button>
-
-                    {isOpen && (
-                      <div className="ps-topic-body">
-                        {topic.subCategories.map((sub) => (
-                          <div key={sub.name} className="ps-subcat-block">
-                            <div className="ps-subcat-head mono">
-                              <span>{sub.name}</span>
-                              <span className="ps-subcat-count">{sub.labs.length}</span>
-                            </div>
-
-                            <div className="ps-labs-list">
-                              {sub.labs.map((lab) => (
-                                <button
-                                  key={lab.id}
-                                  type="button"
-                                  className="ps-lab-row"
-                                  onClick={() =>
-                                    onOpenPost(labToBlogPost(topic.name, lab))
-                                  }
-                                  data-cursor="READ"
-                                >
-                                  <span className="ps-lab-title">{lab.title}</span>
-                                  <span className="ps-lab-meta">
-                                    <Badge
-                                      variant={labDifficultyVariant(lab.difficulty)}
-                                      label={lab.difficulty}
-                                    />
-                                    <span className="bcr-date mono">{lab.date}</span>
-                                    <span className="bcr-time mono">{lab.readTime}</span>
-                                    <ArrowUpRight size={14} className="blog-arrow" />
-                                  </span>
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+                  ))}
+                </>
+              )}
             </div>
+
+            {psArcItems.length === 0 ? (
+              <div className="blog-empty mono">No labs found in this category yet.</div>
+            ) : (
+              <ArcGallery
+                items={psArcItems}
+                theme={theme}
+                ariaLabel="PortSwigger lab write-ups carousel"
+              />
+            )}
           </div>
         )}
 
         {/* === ARTICLES TAB === */}
         {tab === 'articles' && (
           <div className="blog-tab-panel">
-            {articles.length === 0 ? (
+            {articleArcItems.length === 0 ? (
               <div className="blog-empty mono">No articles published yet.</div>
             ) : (
-              <div className="blog-compact-list">
-                {articles.map((post) => (
-                  <button
-                    key={post.id}
-                    type="button"
-                    className="blog-compact-row"
-                    onClick={() => onOpenPost(post)}
-                    data-cursor={post.isSample ? 'SAMPLE' : 'READ'}
-                  >
-                    <span className="bcr-date mono">{post.date}</span>
-                    <span className="bcr-main">
-                      <FileText size={13} className="blog-icon" />
-                      <span className="bcr-title">{post.title}</span>
-                    </span>
-                    <span className="bcr-right">
-                      {post.isSample && <Badge variant="info" label="Sample" />}
-                      <span className="bcr-time mono">{post.readTime}</span>
-                      <ArrowUpRight size={14} className="blog-arrow" />
-                    </span>
-                  </button>
-                ))}
-              </div>
+              <ArcGallery
+                items={articleArcItems}
+                theme={theme}
+                ariaLabel="Articles carousel"
+              />
             )}
           </div>
         )}

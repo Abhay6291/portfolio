@@ -40,9 +40,9 @@ export function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [activeSection, setActiveSection] = useState('top');
   const lenisRef = useRef<Lenis | null>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
 
   const projectsWithImages = useMemo<ProjectItem[]>(
     () =>
@@ -72,7 +72,7 @@ export function App() {
     if (prefersReduced || readerMode) return;
 
     const lenis = new Lenis({
-      duration: 1.12,
+      duration: 0.82,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     });
@@ -81,14 +81,16 @@ export function App() {
     lenis.on('scroll', () => {
       ScrollTrigger.update();
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      setScrollProgress(max > 0 ? lenis.scroll / max : 0);
+      const ratio = max > 0 ? Math.min(1, Math.max(0, lenis.scroll / max)) : 0;
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${ratio})`;
+      }
     });
 
     const onTick = (time: number) => {
       lenis.raf(time * 1000);
     };
     gsap.ticker.add(onTick);
-    gsap.ticker.lagSmoothing(0);
 
     requestAnimationFrame(() => ScrollTrigger.refresh());
 
@@ -164,7 +166,6 @@ export function App() {
 
   return (
     <div data-astryx-theme="neutral" className={`portfolio-root ${readerMode ? 'is-reader-mode' : ''}`}>
-      {!readerMode && <div className="grain-overlay" aria-hidden="true" />}
       {!readerMode && <CustomCursor />}
 
       {!preloaderDone && !readerMode && (
@@ -178,7 +179,7 @@ export function App() {
         onToggleReader={handleToggleReader}
         menuOpen={menuOpen}
         onToggleMenu={() => setMenuOpen((prev) => !prev)}
-        scrollProgress={scrollProgress}
+        progressBarRef={progressBarRef}
         onNavigate={(id) => {
           if (readerMode) {
             document.body.style.overflow = '';
@@ -191,7 +192,7 @@ export function App() {
       />
 
       {readerMode ? (
-        <ReaderView onExit={handleToggleReader} />
+        <ReaderView theme={theme} onExit={handleToggleReader} />
       ) : (
         <>
           <MenuOverlay
@@ -204,7 +205,7 @@ export function App() {
             <Hero
               ready={preloaderDone}
               theme={theme}
-              featuredProject={projectsWithImages[0]}
+              projects={projectsWithImages}
               latestPost={latestWriteup}
               onNavigate={handleNavigate}
               onOpenProject={(p) => setSelectedProject(p)}
@@ -215,7 +216,7 @@ export function App() {
               onOpenProject={(p) => setSelectedProject(p)}
             />
             <ResearchSection />
-            <BlogSection onOpenPost={(post) => setSelectedPost(post)} />
+            <BlogSection theme={theme} onOpenPost={(post) => setSelectedPost(post)} />
             <AboutSection />
           </main>
 

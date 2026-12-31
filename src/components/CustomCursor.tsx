@@ -26,10 +26,34 @@ export function CustomCursor() {
     let pillX = -200;
     let pillY = -200;
     let visible = false;
+    let lastLabel = '';
+
+    // Sleep when settled so the cursor adds 0 CPU work while idle
+    const tick = () => {
+      raf = 0;
+      if (!visible) return;
+      const targetX = pointerX + 18;
+      const targetY = pointerY + 18;
+      pillX += (targetX - pillX) * 0.45;
+      pillY += (targetY - pillY) * 0.45;
+      pill.style.transform = `translate3d(${pillX}px, ${pillY}px, 0)`;
+      if (Math.abs(targetX - pillX) > 0.2 || Math.abs(targetY - pillY) > 0.2) {
+        raf = requestAnimationFrame(tick);
+      }
+    };
+
+    const wake = () => {
+      if (!raf && visible) raf = requestAnimationFrame(tick);
+    };
 
     const onMove = (e: PointerEvent) => {
       pointerX = e.clientX;
       pointerY = e.clientY;
+      if (!visible) {
+        pillX = pointerX + 18;
+        pillY = pointerY + 18;
+        pill.style.transform = `translate3d(${pillX}px, ${pillY}px, 0)`;
+      }
       visible = true;
 
       // 1:1 instant transform — zero lag on the subtle corner reticle
@@ -38,25 +62,22 @@ export function CustomCursor() {
 
       const target = (e.target as HTMLElement | null)?.closest('[data-cursor]');
       const cursorText = target?.getAttribute('data-cursor') || '';
-      setLabel((prev) => (prev === cursorText ? prev : cursorText));
+      if (cursorText !== lastLabel) {
+        lastLabel = cursorText;
+        setLabel(cursorText);
+      }
+
+      if (cursorText) wake();
     };
 
     const onLeave = () => {
       visible = false;
       reticle.style.opacity = '0';
-      setLabel('');
-    };
-
-    // Pill gently trails only slightly off-center using tight 0.42 lerp (~1 frame crisp)
-    const tick = () => {
-      if (visible) {
-        pillX += (pointerX + 18 - pillX) * 0.42;
-        pillY += (pointerY + 18 - pillY) * 0.42;
-        pill.style.transform = `translate3d(${pillX}px, ${pillY}px, 0)`;
+      if (lastLabel) {
+        lastLabel = '';
+        setLabel('');
       }
-      raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
 
     window.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerleave', onLeave);
