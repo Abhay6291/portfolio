@@ -3375,8 +3375,25 @@
 }
 
 .about-lower-grid {
-  grid-template-columns: 0.9fr 1.15fr;
+  grid-template-columns: 1fr;
   align-items: start;
+}
+
+@media (min-width: 921px) {
+  .about-lower-grid {
+    grid-template-columns: 0.9fr 1.15fr;
+  }
+}
+
+.education-panel,
+.awards-block,
+.cert-item-card,
+.learning-card {
+  min-width: 0;
+}
+
+.cert-id {
+  overflow-wrap: anywhere;
 }
 
 /* Cohesive light-mode accent overrides */
