@@ -5821,3 +5821,292 @@
     transparent 88%
   );
 }
+
+/* ============================================================
+ * CROSS-DEVICE RESPONSIVE POLISH (Phones, Tablets, Laptops, Touch)
+ * Safe-area insets, dynamic viewport units, clean narrow layouts
+ * ============================================================ */
+
+.floating-nav-wrap {
+  top: max(0.75rem, env(safe-area-inset-top));
+  padding-left: max(var(--gutter), env(safe-area-inset-left));
+  padding-right: max(var(--gutter), env(safe-area-inset-right));
+}
+
+.mac-dock-wrap {
+  bottom: max(0.9rem, env(safe-area-inset-bottom));
+  max-width: calc(100vw - 1.25rem);
+}
+
+.footer-section {
+  padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
+}
+
+.modal-backdrop {
+  padding: max(0.75rem, env(safe-area-inset-top))
+    max(0.75rem, env(safe-area-inset-right))
+    max(0.75rem, env(safe-area-inset-bottom))
+    max(0.75rem, env(safe-area-inset-left));
+}
+
+.modal-sheet {
+  max-height: 92vh;
+  max-height: 92dvh;
+}
+
+.reader-view {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+}
+
+.wp-img {
+  height: auto;
+  width: auto;
+}
+
+.wp-code,
+.wp-table-wrap,
+.reader-quickbar {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Hero latest write-up pill wraps cleanly on narrow phones */
+.hero-latest-note {
+  max-width: 100%;
+  justify-content: center;
+  text-align: left;
+}
+
+.hero-latest-title {
+  overflow-wrap: anywhere;
+}
+
+/* Hide hover tooltips on touch-only screens */
+@media (hover: none) {
+  .dock-tooltip {
+    display: none;
+  }
+}
+
+/* Tablets (641px - 1024px) */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .h10-hero {
+    padding-top: 6.8rem;
+  }
+
+  .capabilities-grid {
+    gap: 1rem;
+  }
+
+  .blog-compact-header {
+    align-items: flex-start;
+  }
+
+  .reader-quickbar-wrap {
+    top: 4.55rem;
+  }
+}
+
+/* Compact phones & narrow split-screens (<= 640px) */
+@media (max-width: 640px) {
+  .blog-filter-tabs {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .blog-filter-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .blog-plat-tab {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .blog-subfilter-row {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 0.2rem;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .blog-subfilter-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .blog-sub-pill {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .modal-sheet {
+    border-radius: var(--radius-md);
+    max-height: 94vh;
+    max-height: 94dvh;
+  }
+
+  .modal-topbar {
+    padding: 0.85rem 1rem;
+  }
+
+  .modal-idx {
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+  }
+
+  .wp-code {
+    font-size: 0.72rem;
+    padding: 0.85rem 0.9rem;
+  }
+
+  .h10-cta-row {
+    width: 100%;
+  }
+
+  .h10-cta-row .btn-primary,
+  .h10-cta-row .btn-ghost {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .reader-view {
+    padding-top: 5.2rem;
+  }
+
+  .reader-quickbar-wrap {
+    top: 4.2rem;
+  }
+}
+
+/* Standard & small phones (<= 560px) */
+@media (max-width: 560px) {
+  .floating-nav {
+    gap: 0.5rem;
+    padding: 0.42rem 0.55rem 0.42rem 0.5rem;
+  }
+
+  .nav-brand {
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .nav-logo-gif {
+    width: 30px;
+    height: 30px;
+  }
+
+  .nav-name {
+    font-size: 0.84rem;
+    white-space: nowrap;
+  }
+
+  .nav-actions {
+    gap: 0.35rem;
+    flex-shrink: 0;
+  }
+
+  /* Icon-only Reader View toggle on phones so navbar never crowds */
+  .nav-reader-btn {
+    padding: 0.45rem;
+    width: 34px;
+    height: 34px;
+    justify-content: center;
+  }
+
+  .nav-reader-btn span {
+    display: none;
+  }
+
+  .nav-menu-btn {
+    padding: 0.42rem 0.7rem;
+    font-size: 0.66rem;
+    gap: 0.4rem;
+  }
+
+  .filter-bar {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-radius: var(--radius-md);
+  }
+
+  .filter-tab {
+    width: 100%;
+    text-align: center;
+    padding: 0.52rem 0.6rem;
+    font-size: 0.66rem;
+  }
+
+  .mac-dock {
+    gap: 0.25rem;
+    padding: 0.38rem 0.46rem;
+  }
+
+  .dock-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .h10-status-pill {
+    font-size: 0.6rem;
+    padding: 0.34rem 0.72rem;
+    row-gap: 0.15rem;
+  }
+
+  .scratch-header {
+    font-size: 0.58rem;
+  }
+
+  .exp-logo-frame {
+    max-width: 120px;
+  }
+}
+
+/* Ultra-narrow phones (<= 390px) */
+@media (max-width: 390px) {
+  .nav-menu-btn .mono {
+    display: none;
+  }
+
+  .nav-menu-btn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .nav-name {
+    font-size: 0.78rem;
+  }
+
+  .mac-dock {
+    gap: 0.18rem;
+    padding: 0.34rem 0.38rem;
+  }
+
+  .dock-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .arc-slot {
+    width: calc(100vw - 2.4rem);
+  }
+}
+
+/* Short landscape phones */
+@media (max-height: 520px) and (orientation: landscape) {
+  .h10-hero {
+    padding-top: 5.2rem;
+    padding-bottom: 2.5rem;
+  }
+
+  .modal-sheet {
+    max-height: 95dvh;
+  }
+}

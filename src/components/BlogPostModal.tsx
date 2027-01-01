@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Check, Copy, Image as ImageIcon, Terminal, X } from 'lucide-react';
 import type { BlogPost } from '../data/portfolio';
+import { isSafeUrl } from '../utils/safeUrl';
 
 interface BlogPostModalProps {
   post: BlogPost | null;
@@ -51,23 +52,6 @@ function extractHeadings(content: string): TocHeading[] {
   }
 
   return out;
-}
-
-/**
- * Strict URL allowlist for markdown links/images using the standard URL parser.
- * Rejects control characters, backslashes, protocol-relative paths, and non-allowlisted schemes.
- */
-function isSafeUrl(url: string): boolean {
-  const trimmed = url.trim();
-  if (!trimmed || /[\u0000-\u001f\u007f\\]/.test(trimmed)) return false;
-  if (trimmed.startsWith('//')) return false;
-  if (trimmed.startsWith('/') || trimmed.startsWith('#')) return true;
-  try {
-    const parsed = new URL(trimmed);
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:' || parsed.protocol === 'mailto:';
-  } catch {
-    return false;
-  }
 }
 
 /**
@@ -410,6 +394,7 @@ export function BlogPostModal({ post, onClose }: BlogPostModalProps) {
   const backdropRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
   const [scrollPct, setScrollPct] = useState(0);
   const [activeId, setActiveId] = useState('');
 
@@ -427,9 +412,11 @@ export function BlogPostModal({ post, onClose }: BlogPostModalProps) {
 
   useEffect(() => {
     if (!post) return;
+    const prevFocus = document.activeElement as HTMLElement | null;
     document.body.style.overflow = 'hidden';
     setScrollPct(0);
     setActiveId(headings[0]?.id || '');
+    closeBtnRef.current?.focus();
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -448,6 +435,7 @@ export function BlogPostModal({ post, onClose }: BlogPostModalProps) {
     return () => {
       document.body.style.overflow = '';
       window.removeEventListener('keydown', onKey);
+      prevFocus?.focus?.();
     };
   }, [post, headings, onClose]);
 
@@ -511,6 +499,7 @@ export function BlogPostModal({ post, onClose }: BlogPostModalProps) {
             />
           </div>
           <button
+            ref={closeBtnRef}
             type="button"
             className="modal-close-btn"
             onClick={onClose}

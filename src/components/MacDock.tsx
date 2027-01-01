@@ -19,7 +19,9 @@ export function MacDock({ activeSection, onNavigate }: MacDockProps) {
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   // Direct DOM transforms keep dock magnification silky with zero React re-renders
-  const handleMove = (clientX: number) => {
+  const handleMove = (clientX: number, pointerType: string) => {
+    if (pointerType !== 'mouse') return;
+    if (!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) return;
     const maxDist = 135;
     itemRefs.current.forEach((el) => {
       if (!el) return;
@@ -43,7 +45,7 @@ export function MacDock({ activeSection, onNavigate }: MacDockProps) {
     <div className="mac-dock-wrap" aria-label="Quick section dock">
       <div
         className="mac-dock"
-        onPointerMove={(e) => handleMove(e.clientX)}
+        onPointerMove={(e) => handleMove(e.clientX, e.pointerType)}
         onPointerLeave={handleLeave}
       >
         {DOCK_ITEMS.map((item, idx) => {

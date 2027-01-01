@@ -32,7 +32,9 @@ export function ArcGallery({ items, theme, ariaLabel }: ArcGalleryProps) {
   const [activeIdx, setActiveIdx] = useState(0);
   const [visualPos, setVisualPos] = useState(0); // continuous float position for smooth arc
   const [dragging, setDragging] = useState(false);
+  const [stageWidth, setStageWidth] = useState(960);
 
+  const stageRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{
     active: boolean;
     pointerId: number;
@@ -104,6 +106,16 @@ export function ArcGallery({ items, theme, ariaLabel }: ArcGalleryProps) {
     setVisualPos(0);
     setActiveIdx(0);
   }, [itemsKey]);
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const update = () => setStageWidth(Math.max(280, el.clientWidth));
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => () => stopAnim(), []);
 
@@ -211,6 +223,7 @@ export function ArcGallery({ items, theme, ariaLabel }: ArcGalleryProps) {
       }}
     >
       <div
+        ref={stageRef}
         className={`arc-stage ${dragging ? 'is-dragging' : ''} ${count === 1 ? 'is-single' : ''}`}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -223,12 +236,16 @@ export function ArcGallery({ items, theme, ariaLabel }: ArcGalleryProps) {
           const abs = Math.abs(offset);
           const isCenter = idx === safeActive;
 
-          // Smooth curved arc geometry (subtle horizontal fan + gentle vertical drop + slight tilt)
-          const tx = offset * 245;
-          const ty = Math.pow(abs, 1.45) * 26;
-          const rot = Math.max(-18, Math.min(18, offset * 6.5));
-          const scale = Math.max(0.76, 1 - abs * 0.11);
-          const opacity = abs > 2.6 ? 0 : Math.max(0.28, 1 - abs * 0.3);
+          // Responsive curved arc geometry for phones, tablets, laptops & desktops
+          const isNarrow = stageWidth < 540;
+          const xStep = isNarrow
+            ? Math.max(210, stageWidth * 0.72)
+            : Math.max(205, Math.min(255, stageWidth * 0.27));
+          const tx = offset * xStep;
+          const ty = Math.pow(abs, 1.45) * (isNarrow ? 16 : 26);
+          const rot = Math.max(isNarrow ? -10 : -18, Math.min(isNarrow ? 10 : 18, offset * (isNarrow ? 4 : 6.5)));
+          const scale = Math.max(isNarrow ? 0.84 : 0.76, 1 - abs * 0.11);
+          const opacity = abs > (isNarrow ? 1.8 : 2.6) ? 0 : Math.max(0.28, 1 - abs * 0.3);
           const zIndex = 20 - Math.round(abs * 4);
 
           return (

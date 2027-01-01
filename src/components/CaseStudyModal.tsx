@@ -4,6 +4,7 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { ArrowRight, ArrowUpRight, Terminal, X } from 'lucide-react';
 import type { ProjectItem } from '../data/portfolio';
+import { isSafeHttpUrl } from '../utils/safeUrl';
 
 interface CaseStudyModalProps {
   project: ProjectItem | null;
@@ -18,10 +19,13 @@ interface CaseStudyModalProps {
 export function CaseStudyModal({ project, onClose, onNext }: CaseStudyModalProps) {
   const backdropRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!project) return;
+    const prevFocus = document.activeElement as HTMLElement | null;
     document.body.style.overflow = 'hidden';
+    closeBtnRef.current?.focus();
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -40,6 +44,7 @@ export function CaseStudyModal({ project, onClose, onNext }: CaseStudyModalProps
     return () => {
       document.body.style.overflow = '';
       window.removeEventListener('keydown', onKey);
+      prevFocus?.focus?.();
     };
   }, [project, onClose]);
 
@@ -66,6 +71,7 @@ export function CaseStudyModal({ project, onClose, onNext }: CaseStudyModalProps
             />
           </div>
           <button
+            ref={closeBtnRef}
             type="button"
             className="modal-close-btn"
             onClick={onClose}
@@ -88,7 +94,7 @@ export function CaseStudyModal({ project, onClose, onNext }: CaseStudyModalProps
                 <p className="modal-subtitle">{project.subtitle}</p>
               </div>
               <div className="modal-actions">
-                {project.repoUrl && (
+                {project.repoUrl && isSafeHttpUrl(project.repoUrl) && (
                   <Button
                     label="GitHub Repo"
                     variant="primary"
@@ -98,7 +104,7 @@ export function CaseStudyModal({ project, onClose, onNext }: CaseStudyModalProps
                     endContent={<ArrowUpRight size={14} />}
                   />
                 )}
-                {project.liveUrl && (
+                {project.liveUrl && isSafeHttpUrl(project.liveUrl) && (
                   <Button
                     label="Live Demo"
                     variant="secondary"
